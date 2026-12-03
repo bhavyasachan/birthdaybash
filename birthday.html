@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birthday Love Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* layout: one picture-book scene at a time, paw-print trail on top */
+:root{color-scheme:light;--ink:#3b2a52;--sky:#cfe0ff;--blush:#ffd9e6;--berry:#e8457a;--butter:#ffd766;--mint:#a8e6c1;--paper:#fffaf3;
+--display:'Baloo 2',ui-rounded,system-ui,sans-serif;--body:'Nunito',ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font:600 16px/1.5 var(--body);color:var(--ink);background:linear-gradient(var(--sky),var(--blush)) fixed,var(--blush);overflow-x:hidden}
+header{display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto;padding:12px 16px 0}
+#trail{flex:1;display:flex;justify-content:space-between}
+#trail span{width:28px;height:28px;display:grid;place-items:center;opacity:.25;transition:.3s}
+#trail span.on{opacity:1;transform:scale(1.2) rotate(-12deg);color:var(--berry)}
+main{max-width:560px;margin:0 auto;padding:12px 16px 80px;text-align:center}
+h1,h2{font-family:var(--display);line-height:1.1;margin:8px 0;text-wrap:balance}
+h1{font-size:clamp(2.1rem,9vw,3.2rem)} h2{font-size:1.8rem}
+p{margin:8px auto;max-width:42ch}
+button{font:800 1rem var(--body);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.btn{background:var(--butter);border:3px solid var(--ink);border-radius:99px;padding:11px 24px;box-shadow:0 5px 0 var(--ink);margin:8px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.pink{background:var(--berry);color:#fff}
+.small{background:var(--paper);border:2px solid var(--ink);border-radius:99px;padding:5px 12px;font-size:.85rem}
+.link{background:none;border:0;text-decoration:underline;opacity:.7;display:block;margin:14px auto}
+button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
+.pet{background:none;border:0;padding:0;width:150px;animation:bob 2.4s ease-in-out infinite}
+.pet svg,.face svg{width:100%;display:block}
+.pet.wiggle{animation:wig .5s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes wig{25%{transform:rotate(-12deg) scale(1.1)}60%{transform:rotate(12deg) scale(1.1)}}
+.bubble{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:10px 16px;margin:6px auto 12px;max-width:380px;min-height:48px}
+.field{position:relative;height:min(54vh,420px);border:3px solid var(--ink);border-radius:26px;background:linear-gradient(#e6efff 70%,var(--mint) 70%);overflow:hidden;touch-action:none;user-select:none}
+.score{font:800 1.3rem var(--display);margin:6px}
+.drop{position:absolute;width:42px;left:0;top:0;pointer-events:none}
+#basket{position:absolute;bottom:4px;width:96px;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:380px;margin:0 auto}
+.card{aspect-ratio:1;border:3px solid var(--ink);border-radius:18px;background:var(--berry);padding:8px;color:#fff;font-size:2rem;transition:transform .2s}
+.card.open{background:var(--paper);transform:scale(1.04)} .card.done{background:var(--mint)}
+.hole{aspect-ratio:1;position:relative;overflow:hidden;border:0;background:none;padding:0}
+.hole::after{content:"";position:absolute;left:5%;right:5%;bottom:0;height:24%;border-radius:50%;background:#8a6552;border:3px solid var(--ink)}
+.hole .face{position:absolute;left:10%;width:80%;bottom:12%;transform:translateY(130%);transition:transform .15s}
+.hole.up .face{transform:none}
+.balloon{position:absolute;width:76px;height:96px;border:3px solid var(--ink);border-radius:50% 50% 48% 48%;animation:float 3s ease-in-out infinite;font-size:1.6rem;color:#fff}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;height:46px;border-left:2px solid var(--ink)}
+@keyframes float{50%{transform:translateY(-22px) rotate(5deg)}}
+.cake{width:100%;max-width:340px;display:block;margin:0 auto}
+.flame{animation:flick .3s infinite alternate;transform-box:fill-box;transform-origin:bottom}
+@keyframes flick{to{transform:scale(.85,1.12)}}
+.meter{height:18px;border:3px solid var(--ink);border-radius:99px;background:var(--paper);overflow:hidden;max-width:300px;margin:8px auto}
+.meter i{display:block;height:100%;width:0;background:var(--berry)}
+.letter{background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:20px;text-align:left;box-shadow:8px 8px 0 var(--berry);margin:12px 0;white-space:pre-line}
+.scratch{position:relative;width:280px;height:120px;margin:12px auto;border:3px dashed var(--ink);border-radius:18px;background:var(--paper);display:grid;place-items:center;padding:10px;font:800 1.15rem/1.2 var(--display)}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:15px;touch-action:none;cursor:grab}
+.choices{min-height:190px}
+.coupons{display:grid;gap:10px;margin:14px 0}
+.coupon{background:var(--paper);border:3px dashed var(--ink);border-radius:16px;padding:14px}
+.coupon.used{background:var(--mint);text-decoration:line-through}
+.fx{position:fixed;pointer-events:none;z-index:9;width:22px;margin:-11px;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.pet,.balloon,.flame{animation:none}}
+</style>
+</head>
+<body>
+<header><div id="trail" aria-label="progress"></div><button class="small" id="sound" aria-pressed="true">Sound on</button></header>
+<main id="app"></main>
+
+<script>
+/* ===== PERSONALISE HERE ===== */
+const CONFIG={
+ name:"my love",
+ from:"your favourite person",
+ reasons:["Your smile fixes my worst days","You listen, even to my tiny stories","Your laugh is my favourite sound","You make ordinary days feel special","You care in a hundred quiet ways","With you, I get to be fully me"],
+ letter:"Happy birthday, my love.\n\nI made you a little world because one card could never hold how much I adore you. Thank you for every laugh, every hug and every time you stayed on the call a bit longer.\n\nI hope this year is as kind to you as you are to me. I'm cheering for you, always.",
+ coupons:["One long, squishy hug","Movie night, you pick","Your favourite meal, my treat"]
+};
+/* ============================ */
+const $=s=>document.querySelector(s), app=$("#app"), INK="#3b2a52";
+const rand=(a,b)=>a+Math.random()*(b-a);
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function animal(type){
+ const c={bunny:"#fff",bear:"#c9946b",cat:"#ffb866",frog:"#8fd98a",penguin:"#5b6b9a",chick:"#ffe066"}[type];
+ const s=`stroke="${INK}" stroke-width="3"`;
+ const ears={
+  bunny:`<ellipse cx="36" cy="26" rx="11" ry="25" fill="${c}" ${s}/><ellipse cx="84" cy="26" rx="11" ry="25" fill="${c}" ${s}/><ellipse cx="36" cy="26" rx="4" ry="15" fill="#ffb3c8"/><ellipse cx="84" cy="26" rx="4" ry="15" fill="#ffb3c8"/>`,
+  bear:`<circle cx="28" cy="36" r="17" fill="${c}" ${s}/><circle cx="92" cy="36" r="17" fill="${c}" ${s}/>`,
+  cat:`<path d="M18 60L22 14L55 34ZM102 60L98 14L65 34Z" fill="${c}" ${s} stroke-linejoin="round"/>`,
+  frog:`<circle cx="34" cy="38" r="18" fill="${c}" ${s}/><circle cx="86" cy="38" r="18" fill="${c}" ${s}/>`,
+  penguin:"",
+  chick:`<path d="M60 32Q48 8 62 12Q70 4 68 22" fill="${c}" ${s}/>`}[type];
+ const belly=type=="penguin"?`<ellipse cx="60" cy="76" rx="34" ry="31" fill="#fff"/>`:"";
+ const eyeY=type=="frog"?40:66;
+ const mouth=type=="penguin"||type=="chick"?`<path d="M50 76L70 76L60 87Z" fill="#ff9f43" ${s} stroke-linejoin="round"/>`
+  :`<path d="M50 80Q55 87 60 80Q65 87 70 80" fill="none" ${s} stroke-linecap="round"/>`;
+ return `<svg viewBox="0 0 120 120" role="img" aria-label="${type}">${ears}<ellipse cx="60" cy="72" rx="48" ry="42" fill="${c}" ${s}/>${belly}
+ <circle cx="42" cy="${eyeY}" r="6" fill="${INK}"/><circle cx="78" cy="${eyeY}" r="6" fill="${INK}"/><circle cx="44" cy="${eyeY-2}" r="2" fill="#fff"/><circle cx="80" cy="${eyeY-2}" r="2" fill="#fff"/>
+ <ellipse cx="29" cy="81" rx="8" ry="5" fill="#ff8fab" opacity=".7"/><ellipse cx="91" cy="81" rx="8" ry="5" fill="#ff8fab" opacity=".7"/>${mouth}</svg>`;
+}
+const heart=(c="#e8457a")=>`<svg viewBox="0 0 32 30" width="100%"><path d="M16 28C-8 13 4-5 16 7C28-5 40 13 16 28Z" fill="${c}" stroke="${INK}" stroke-width="2"/></svg>`;
+const paw=`<svg viewBox="0 0 24 24" width="24" fill="currentColor"><ellipse cx="12" cy="17" rx="7" ry="5.5"/><circle cx="4" cy="10" r="3"/><circle cx="9" cy="5" r="3"/><circle cx="15" cy="5" r="3"/><circle cx="20" cy="10" r="3"/></svg>`;
+
+/* sound */
+let sound=true, ac;
+function tone(f,d=.12,when=0){
+ if(!sound)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+  o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);}catch(e){}
+}
+const yay=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,i*.09));
+function birthdayTune(){
+ let t=0;
+ [[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,2]]
+ .forEach(([f,b])=>{tone(f,b*.38,t);t+=b*.4});
+}
+$("#sound").onclick=e=>{sound=!sound;e.target.textContent=sound?"Sound on":"Sound off";e.target.setAttribute("aria-pressed",sound);if(!sound&&ac){ac.close();ac=null}};
+
+function burst(x,y,n=10){
+ if(calm)return;
+ for(let i=0;i<n;i++){
+  const e=document.createElement("div");e.className="fx";e.innerHTML=heart(["#e8457a","#ffd766","#a8e6c1","#8fb4ff"][i%4]);
+  e.style.cssText=`left:${x}px;top:${y}px;--x:${rand(-120,120)}px;--y:${rand(-150,80)}px;--r:${rand(-180,180)}deg`;
+  document.body.append(e);setTimeout(()=>e.remove(),1000);
+ }
+}
+const party=()=>{for(let i=0;i<7;i++)setTimeout(()=>burst(rand(30,innerWidth-30),rand(80,innerHeight*.7),12),i*220)};
+
+/* scene engine */
+let step=0, timers=[], alive=0;
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const every=(f,ms)=>{const i=setInterval(f,ms);timers.push(i);return i};
+function go(n){
+ timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];alive++;step=n;
+ $("#trail").innerHTML=scenes.map((_,i)=>`<span class="${i<=n?"on":""}">${paw}</span>`).join("");
+ app.innerHTML="";scrollTo(0,0);scenes[n]();
+}
+function scene(pet,title,text,body=""){
+ app.innerHTML=`<button class="pet" aria-label="pet the ${pet}">${animal(pet)}</button><h2>${title}</h2><div class="bubble" id="say" aria-live="polite">${text}</div>${body}`;
+ let pats=0;const lines=["Hehe, that tickles!","More pats please!","I love you this much!","Psst… you're doing great, birthday boy."];
+ $(".pet").onclick=e=>{const p=e.currentTarget;p.classList.remove("wiggle");void p.offsetWidth;p.classList.add("wiggle");tone(600+pats*60);burst(e.clientX||innerWidth/2,e.clientY||100,5);say(lines[pats++%lines.length])};
+}
+const say=t=>{const s=$("#say");if(s)s.innerHTML=t};
+function win(msg){
+ timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];
+ yay();burst(innerWidth/2,innerHeight/2,24);say(msg);$("#skip")?.remove();
+ const b=document.createElement("button");b.className="btn pink";b.textContent="Next adventure";b.onclick=()=>go(step+1);
+ $("#say").after(b);b.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function skipLater(){
+ const mine=alive;
+ later(()=>{if(mine!=alive)return;const b=document.createElement("button");b.id="skip";b.className="link";b.textContent="Skip this game";b.onclick=()=>go(step+1);app.append(b)},20000);
+}
+function dodge(btn){
+ let n=0;const words=["Nope!","Too slow!","Try again","Not today","Hehe","Just say yes"];
+ const run=e=>{e.preventDefault();const w=btn.parentElement.clientWidth/2-70;btn.style.transform=`translate(${rand(-w,w)}px,${rand(0,80)}px)`;btn.textContent=words[n++%words.length];tone(220);
+  const y=$("#yes");y.style.fontSize=Math.min(1+n*.12,2)+"rem"};
+ btn.onpointerenter=run;btn.onpointerdown=run;btn.onclick=run;
+}
+
+const scenes=[
+/* 0 gate */
+()=>{
+ scene("bunny",`Happy Birthday, ${CONFIG.name}!`,"A secret quest is waiting. First, security check: <b>are you the cutest birthday boy?</b>",
+  `<div class="choices"><button class="btn pink" id="yes">Yes, that's me</button><br><button class="btn" id="no">No</button></div>`);
+ $("#yes").onclick=()=>{$(".choices").remove();win("Identity confirmed. Cuteness level: illegal.")};
+ dodge($("#no"));
+},
+/* 1 catch */
+()=>{
+ scene("bear","Catch my love","Slide to move the basket. Catch <b>12 hearts</b> and dodge the grumpy clouds.",
+  `<div class="score" id="sc">0 / 12</div><div class="field" id="f" tabindex="0" aria-label="game area, use arrow keys"><div id="basket">${animal("bear")}<svg viewBox="0 0 100 30"><path d="M5 3H95L84 28H16Z" fill="#d99a4e" stroke="${INK}" stroke-width="3"/></svg></div></div><button class="btn" id="start">Start catching</button>`);
+ const f=$("#f"),b=$("#basket");let x=f.clientWidth/2-48,score=0,drops=[],n=0;
+ const move=v=>{x=Math.max(0,Math.min(f.clientWidth-96,v));b.style.left=x+"px"};move(x);
+ f.onpointermove=f.onpointerdown=e=>move(e.clientX-f.getBoundingClientRect().left-48);
+ f.onkeydown=e=>{if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();move(x+(e.key=="ArrowLeft"?-35:35))}};
+ $("#start").onclick=e=>{
+  e.target.remove();f.focus({preventScroll:true});skipLater();
+  every(()=>{
+   const bad=++n%4==0,el=document.createElement("div");el.className="drop";
+   el.innerHTML=bad?`<svg viewBox="0 0 40 30"><path d="M9 26a8 8 0 010-16a11 11 0 0120-2a9 9 0 013 18Z" fill="#8a8fa8" stroke="${INK}" stroke-width="2"/><path d="M13 15l6 3M29 15l-6 3M16 23q5-4 10 0" stroke="${INK}" stroke-width="2" fill="none"/></svg>`:heart();
+   f.append(el);drops.push({el,bad,x:rand(0,f.clientWidth-42),y:-40});
+  },650);
+  every(()=>{
+   drops=drops.filter(d=>{
+    d.y+=4.5;d.el.style.transform=`translate(${d.x}px,${d.y}px)`;
+    const hit=d.y>f.clientHeight-130&&d.y<f.clientHeight-60&&Math.abs(d.x+21-(x+48))<56;
+    if(hit){score=Math.max(0,score+(d.bad?-1:1));tone(d.bad?160:500+score*40);$("#sc").textContent=score+" / 12";d.el.remove();return false}
+    if(d.y>f.clientHeight){d.el.remove();return false}
+    return true;
+   });
+   if(score>=12){drops.forEach(d=>d.el.remove());drops=[];win("You caught all my love. It's yours, no returns.")}
+  },25);
+ };
+},
+/* 2 memory */
+()=>{
+ const pets=["bunny","bear","cat","frog","penguin","chick"];
+ const deck=[...pets,...pets].map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ scene("cat","Find the cuddle pairs","Everyone lost their cuddle buddy. Match all <b>6 pairs</b>.",
+  `<div class="grid">${deck.map((p,i)=>`<button class="card" data-p="${p}" aria-label="hidden card ${i+1}">?</button>`).join("")}</div>`);
+ let first=null,lock=false,found=0;skipLater();
+ app.querySelectorAll(".card").forEach(c=>c.onclick=()=>{
+  if(lock||c==first||c.classList.contains("done"))return;
+  c.innerHTML=`<span class="face">${animal(c.dataset.p)}</span>`;c.classList.add("open");tone(440);
+  if(!first){first=c;return}
+  const a=first;first=null;
+  if(a.dataset.p==c.dataset.p){[a,c].forEach(e=>e.classList.add("done"));tone(880,.25);say("Aww, they found each other. Like us.");
+   if(++found==6)win("Every pair is together again. You're my pair.")}
+  else{lock=true;later(()=>{[a,c].forEach(e=>{e.innerHTML="?";e.classList.remove("open")});lock=false},750)}
+ });
+},
+/* 3 boop */
+()=>{
+ scene("frog","Boop the sneaky friends","Boop <b>10 noses</b> as they peek out. Each boop sends one birthday kiss.",
+  `<div class="score" id="sc">0 / 10 kisses</div><div class="grid">${'<button class="hole" aria-label="empty hole"><span class="face"></span></button>'.repeat(9)}</div><button class="btn" id="start">Start booping</button>`);
+ const h=[...app.querySelectorAll(".hole")];let score=0,last=-1;
+ h.forEach(o=>o.onpointerdown=o.onclick=e=>{
+  if(!o.classList.contains("up")||score>=10)return;
+  o.classList.remove("up");tone(500+score*60);burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2,6);
+  $("#sc").textContent=++score+" / 10 kisses";
+  if(score==10)win("Mwah ×10! Your kiss jar is full.");
+ });
+ $("#start").onclick=e=>{
+  e.target.remove();skipLater();
+  const pop=()=>{let i;do{i=Math.floor(Math.random()*9)}while(i==last);last=i;
+   const o=h[i];o.querySelector(".face").innerHTML=animal(["bunny","cat","chick","bear","penguin"][i%5]);o.classList.add("up");o.setAttribute("aria-label","animal, boop it");
+   later(()=>{o.classList.remove("up");o.setAttribute("aria-label","empty hole")},1100)};
+  pop();every(pop,800);
+ };
+},
+/* 4 balloons */
+()=>{
+ const cols=["#e8457a","#7d9cff","#ffb02e","#54c48a","#a77be8","#ff7a59"];
+ scene("penguin","Pop my secrets","Each balloon hides one reason I love you. Pop them all.",
+  `<div class="field" style="background:#e6efff">${cols.map((c,i)=>`<button class="balloon" aria-label="balloon ${i+1}" style="background:${c};left:calc(${[6,40,72][i%3]}% );top:${i<3?10+(i%2)*6:52+(i%2)*6}%;animation-delay:-${i*.5}s">♥</button>`).join("")}</div>`);
+ let n=0;
+ app.querySelectorAll(".balloon").forEach(b=>b.onclick=()=>{
+  const r=b.getBoundingClientRect();burst(r.x+38,r.y+48,14);tone(900,.08);b.remove();
+  const t=CONFIG.reasons[n++];say(`<b>Reason ${n}:</b> ${t}`);
+  if(n==6){$(".field").style.display="none";win("<b>Why I love you</b><br>"+CONFIG.reasons.join("<br>"))}
+ });
+},
+/* 5 cake */
+()=>{
+ const tops=["#e8457a","#7d9cff","#54c48a"];
+ scene("chick","Bake, decorate, wish","Tap the cake to add <b>8 sprinkles</b>.",
+  `<svg class="cake" viewBox="0 0 300 250"><ellipse cx="150" cy="225" rx="140" ry="18" fill="#fff" stroke="${INK}" stroke-width="3"/>
+  <g id="body" style="cursor:pointer"><rect x="45" y="110" width="210" height="112" rx="18" fill="#ffb3c8" stroke="${INK}" stroke-width="3"/><path d="M45 128q0-18 18-18h174q18 0 18 18v16q-15 22-30 0q-15 24-30 0q-15 22-30 0q-15 24-30 0q-15 22-30 0q-15 24-30 0q-15 18-30 0Z" fill="#fffaf3" stroke="${INK}" stroke-width="3"/><g id="spr"></g></g>
+  ${[80,115,150,185,220].map((x,i)=>`<rect x="${x-5}" y="68" width="10" height="44" fill="${tops[i%3]}" stroke="${INK}" stroke-width="2"/><path class="flame" d="M${x} 38q16 22 0 28q-16-6 0-28" fill="#ffb02e" stroke="${INK}" stroke-width="2"/>`).join("")}</svg>
+  <button class="btn" id="add">Add a sprinkle</button><div id="blowbox" hidden><div class="meter"><i></i></div><button class="btn pink" id="blow">Hold to blow</button></div>`);
+ let s=0,p=0,holding=null,done=false;
+ const add=()=>{
+  if(s>=8)return;
+  $("#spr").insertAdjacentHTML("beforeend",`<rect x="${70+(s%4)*45+rand(-8,18)}" y="${s<4?165:192}" width="16" height="6" rx="3" fill="${tops[s%3]}" transform="rotate(${rand(-8,8)})"/>`);
+  tone(500+s*70);
+  if(++s==8){$("#add").remove();$("#blowbox").hidden=false;say("Yum! Now make a wish, then <b>press and hold</b> to blow out the candles.")}
+ };
+ $("#add").onclick=add;$("#body").onclick=add;
+ const stop=()=>{clearInterval(holding);holding=null};
+ const start=e=>{e.preventDefault();if(holding||done)return;holding=every(()=>{
+  p+=2;$(".meter i").style.width=p+"%";tone(120+Math.random()*60,.05);
+  const f=app.querySelectorAll(".flame");if(p%20==0&&f.length)f[0].remove();
+  if(p>=100){done=true;stop();$("#blowbox").remove();win("Wish sent! I hope it comes true.");birthdayTune();party()}
+ },60)};
+ const b=$("#blow");b.onpointerdown=start;b.onpointerup=b.onpointerleave=b.onpointercancel=stop;
+ b.onkeydown=e=>{if(e.key==" "||e.key=="Enter")start(e)};b.onkeyup=stop;b.oncontextmenu=e=>e.preventDefault();
+},
+/* 6 letter + scratch */
+()=>{
+ scene("bunny","You've got mail","The bunny guards a letter. <b>Tap the heart 5 times</b> to unlock it.",
+  `<button class="pet" id="lock" style="width:120px" aria-label="unlock heart">${heart()}</button><div id="out"></div>`);
+ let n=0;
+ $("#lock").onclick=e=>{
+  e.currentTarget.style.width=120+(++n)*18+"px";tone(300+n*100);say(`Unlocking… ${n} / 5`);
+  if(n<5)return;
+  e.currentTarget.remove();yay();say("Read it, then scratch the gold card below with your finger.");
+  $("#out").innerHTML=`<div class="letter">${CONFIG.letter}\n\nLove, ${CONFIG.from}</div><div class="scratch">You win unlimited hugs, redeemable forever<canvas width="280" height="120" aria-label="scratch card"></canvas></div><button class="link" id="reveal">Reveal without scratching</button>`;
+  const c=$("canvas"),g=c.getContext("2d");
+  g.fillStyle="#f2bd3d";g.fillRect(0,0,280,120);g.fillStyle=INK;g.font="800 20px sans-serif";g.textAlign="center";g.fillText("Scratch me",140,66);
+  g.globalCompositeOperation="destination-out";let d=0,done=false;
+  const finish=()=>{if(done)return;done=true;c.remove();$("#reveal").remove();win("Prize unlocked. One more thing to ask you…")};
+  const rub=ev=>{if(done||(ev.type=="pointermove"&&!ev.buttons))return;const r=c.getBoundingClientRect();
+   g.beginPath();g.arc((ev.clientX-r.left)*280/r.width,(ev.clientY-r.top)*120/r.height,20,0,7);g.fill();if(++d>35)finish()};
+  c.onpointerdown=c.onpointermove=rub;$("#reveal").onclick=finish;
+ };
+},
+/* 7 finale */
+()=>{
+ scene("bear","One last question","<b>Will you keep being my favourite person for another year?</b>",
+  `<div class="choices"><button class="btn pink" id="yes">Yes!</button><br><button class="btn" id="no">No</button></div>`);
+ dodge($("#no"));
+ $("#yes").onclick=()=>{
+  yay();party();birthdayTune();
+  app.innerHTML=`<div style="display:flex;justify-content:center">${["bunny","bear","cat","penguin","chick"].map((p,i)=>`<button class="pet" style="width:20%;animation-delay:-${i*.4}s" aria-label="${p}">${animal(p)}</button>`).join("")}</div>
+  <h1>I love you, ${CONFIG.name}!</h1><p>The whole animal gang says happy birthday. Tap them, tap the sky, and claim your gifts when you like.</p>
+  <div class="coupons">${CONFIG.coupons.map(c=>`<button class="coupon">${c}</button>`).join("")}</div><button class="btn" id="song">Play the birthday tune</button><button class="btn" id="again">Play again</button>`;
+  app.querySelectorAll(".pet").forEach(p=>p.onclick=e=>{tone(rand(400,900));burst(e.clientX,e.clientY,10)});
+  app.querySelectorAll(".coupon").forEach((c,i)=>c.onclick=()=>{c.classList.toggle("used");yay()});
+  $("#song").onclick=birthdayTune;$("#again").onclick=()=>go(0);
+ };
+}
+];
+addEventListener("pointerdown",e=>{if(!e.target.closest("button,canvas,.field,.cake"))burst(e.clientX,e.clientY,4)});
+go(0);
+</script>
+</body>
+</html>
